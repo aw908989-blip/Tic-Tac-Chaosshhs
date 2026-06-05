@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Ledger - Manage Debit & Credit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .total-balance {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .total-balance-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .total-balance-amount {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9em;
+            flex: none;
+        }
+
+        .customers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .customer-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .customer-card:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .customer-info {
+            flex: 1;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .customer-phone {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .customer-balance {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .balance-positive {
+            color: #51cf66;
+        }
+
+        .balance-negative {
+            color: #ff6b6b;
+        }
+
+        .customer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .transaction-item.credit {
+            border-left-color: #51cf66;
+        }
+
+        .transaction-item.debit {
+            border-left-color: #ff6b6b;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-date {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .transaction-description {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1em;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: auto;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+        }
+
+        .whatsapp-btn {
+            background: #25d366;
+            color: white;
+        }
+
+        .whatsapp-btn:hover {
+            background: #20ba5a;
+        }
+
+        .export-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .export-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>💼 Customer Ledger</h1>
+            <p>Manage customer debit, credit, and balance tracking</p>
+            <div class="total-balance">
+                <div class="total-balance-label">Total Balance</div>
+                <div class="total-balance-amount" id="totalBalance">+0.00</div>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div class="alert alert-success" id="successAlert"></div>
+        <div class="alert alert-error" id="errorAlert"></div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Add Customer Section -->
+            <div class="section">
+                <h2>➕ Add Customer</h2>
+                <form id="addCustomerForm">
+                    <div class="form-group">
+                        <label for="customerName">Customer Name *</label>
+                        <input type="text" id="customerName" required placeholder="Enter customer name">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">Phone Number</label>
+                        <input type="tel" id="customerPhone" placeholder="Enter phone number">
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">Add Customer</button>
+                        <button type="reset" class="btn-secondary">Clear</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Add Transaction Section -->
+            <div class="section">
+                <h2>💳 Add Transaction</h2>
+                <form id="addTransactionForm">
+                    <div class="form-group">
+                        <label for="transactionCustomer">Select Customer *</label>
+                        <select id="transactionCustomer" required>
+                            <option value="">-- Select Customer --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionType">Type *</label>
+                        <select id="transactionType" required>
+                            <option value="credit">Credit (Payment Received)</option>
+                            <option value="debit">Debit (Payment Given)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionAmount">Amount *</label>
+                        <input type="number" id="transactionAmount" required placeholder="Enter amount" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionDate">Date</label>
+                        <input type="date" id="transactionDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="transactionDescription">Description</label>
+                        <textarea id="transactionDescription" placeholder="Enter transaction description" rows="2"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary">Add Transaction</button>
+                        <button type="reset" class="btn-secondary">Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="section">
+            <h2>📊 Statistics</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value" id="totalCustomers">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Transactions</div>
+                    <div class="stat-value" id="totalTransactions">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Credits</div>
+                    <div class="stat-value" id="totalCredits">0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers List -->
+        <div class="section">
+            <h2>👥 Customers</h2>
+            <div class="action-buttons">
+                <button class="export-btn" onclick="exportToCSV()">📥 Export to CSV</button>
+                <button class="btn-primary" onclick="document.getElementById('importFile').click()">📤 Import CSV</button>
+                <input type="file" id="importFile" accept=".csv" style="display: none;" onchange="importCSV(event)">
+            </div>
+            <div class="customers-list" id="customersList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">👤</div>
+                    <p>No customers yet. Add your first customer above!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="section">
+            <h2>📝 Recent Transactions</h2>
+            <div class="transactions-list" id="transactionsList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💳</div>
+                    <p>No transactions yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Detail Modal -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalCustomerName">Customer Details</span>
+                <button class="close-btn" onclick="closeCustomerModal()">&times;</button>
+            </div>
+            <div id="modalCustomerDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let customers = JSON.parse(localStorage.getItem('customers')) || [];
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUI();
+            document.getElementById('addCustomerForm').addEventListener('submit', addCustomer);
+            document.getElementById('addTransactionForm').addEventListener('submit', addTransaction);
+            setTodayDate();
+        });
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('transactionDate').value = today;
+        }
+
+        function saveData() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertEl = document.getElementById(type === 'success' ? 'successAlert' : 'errorAlert');
+            alertEl.textContent = message;
+            alertEl.classList.add('show');
+            setTimeout(() => alertEl.classList.remove('show'), 3000);
+        }
+
+        function addCustomer(e) {
+            e.preventDefault();
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+
+            if (!name) {
+                showAlert('Please enter customer name', 'error');
+                return;
+            }
+
+            const customer = {
+                id: Date.now().toString(),
+                name,
+                phone,
+                createdAt: new Date().toISOString()
+            };
+
+            customers.push(customer);
+            saveData();
+            updateUI();
+            document.getElementById('addCustomerForm').reset();
+            showAlert(`Customer "${name}" added successfully!`);
+        }
+
+        function addTransaction(e) {
+            e.preventDefault();
+            const customerId = document.getElementById('transactionCustomer').value;
+            const type = document.getElementById('transactionType').value;
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+            const date = document.getElementById('transactionDate').value;
+            const description = document.getElementById('transactionDescription').value.trim();
+
+            if (!customerId || !amount) {
+                showAlert('Please select customer and enter amount', 'error');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now().toString(),
+                customerId,
+                type,
+                amount,
+                date: new Date(date).getTime(),
+                description,
+                createdAt: new Date().toISOString()
+            };
+
+            transactions.push(transaction);
+            saveData();
+            updateUI();
+            document.getElementById('addTransactionForm').reset();
+            setTodayDate();
+            showAlert('Transaction added successfully!');
+        }
+
+        function deleteCustomer(customerId) {
+            if (confirm('Delete this customer? All transactions will be deleted too.')) {
+                customers = customers.filter(c => c.id !== customerId);
+                transactions = transactions.filter(t => t.customerId !== customerId);
+                saveData();
+                updateUI();
+                showAlert('Customer deleted successfully!');
+            }
+        }
+
+        function deleteTransaction(transactionId) {
+            if (confirm('Delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== transactionId);
+                saveData();
+                updateUI();
+                showAlert('Transaction deleted successfully!');
+            }
+        }
+
+        function getCustomerBalance(customerId) {
+            return transactions
+                .filter(t => t.customerId === customerId)
+                .reduce((balance, t) => {
+                    return t.type === 'credit' ? balance + t.amount : balance - t.amount;
+                }, 0);
+        }
+
+        function getTotalBalance() {
+            return transactions.reduce((total, t) => {
+                return t.type === 'credit' ? total + t.amount : total - t.amount;
+            }, 0);
+        }
+
+        function updateUI() {
+            updateCustomersList();
+            updateTransactionsList();
+            updateStats();
+            updateCustomerSelect();
+            updateTotalBalance();
+        }
+
+        function updateTotalBalance() {
+            const total = getTotalBalance();
+            const el = document.getElementById('totalBalance');
+            el.textContent = (total >= 0 ? '+' : '') + total.toFixed(2);
+            el.className = total >= 0 ? 'balance-positive' : 'balance-negative';
+        }
+
+        function updateCustomersList() {
+            const list = document.getElementById('customersList');
+            
+            if (customers.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👤</div>
+                        <p>No customers yet. Add your first customer above!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = customers.map(customer => {
+                const balance = getCustomerBalance(customer.id);
+                const balanceClass = balance >= 0 ? 'balance-positive' : 'balance-negative';
+                return `
+                    <div class="customer-card" onclick="showCustomerDetails('${customer.id}')">
+                        <div class="customer-info">
+                            <div class="customer-name">${customer.name}</div>
+                            ${customer.phone ? `<div class="customer-phone">📱 ${customer.phone}</div>` : ''}
+                        </div>
+                        <div class="customer-balance ${balanceClass}">
+                            ${balance >= 0 ? '+' : ''}${balance.toFixed(2)}
+                        </div>
+                        <div class="customer-actions">
+                            <button class="btn-danger btn-small" onclick="event.stopPropagation(); deleteCustomer('${customer.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTransactionsList() {
+            const list = document.getElementById('transactionsList');
+            const recentTransactions = [...transactions]
+                .sort((a, b) => b.date - a.date)
+                .slice(0, 10);
+
+            if (recentTransactions.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💳</div>
+                        <p>No transactions yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = recentTransactions.map(trans => {
+                const customer = customers.find(c => c.id === trans.customerId);
+                const date = new Date(trans.date).toLocaleDateString();
+                const amountClass = trans.type === 'credit' ? 'balance-positive' : 'balance-negative';
+                const sign = trans.type === 'credit' ? '+' : '-';
+                return `
+                    <div class="transaction-item ${trans.type}">
+                        <div class="transaction-info">
+                            <div class="transaction-description">
+                                ${customer ? customer.name : 'Unknown'} - ${trans.type.toUpperCase()}
+                            </div>
+                            <div class="transaction-date">${date}</div>
+                            ${trans.description ? `<div style="color: #999; font-size: 0.85em;">${trans.description}</div>` : ''}
+                        </div>
+                        <div class="transaction-amount ${amountClass}">
+                            ${sign}${trans.amount.toFixed(2)}
+                        </div>
+                        <button class="btn-danger btn-small" onclick="deleteTransaction('${trans.id}')">Delete</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const totalCredits = transactions
+                .filter(t => t.type === 'credit')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            document.getElementById('totalCustomers').textContent = customers.length;
+            document.getElementById('totalTransactions').textContent = transactions.length;
+            document.getElementById('totalCredits').textContent = totalCredits.toFixed(2);
+        }
+
+        function updateCustomerSelect() {
+            const select = document.getElementById('transactionCustomer');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- Select Customer --</option>' +
+                customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            select.value = currentValue;
+        }
+
+        function showCustomerDetails(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+
+            const balance = getCustomerBalance(customerId);
+            const customerTransactions = transactions
+                .filter(t => t.customerId === customerId)
+                .sort((a, b) => b.date - a.date);
+
+            const balanceClass = balance >= 0 ? 'balance-positive' : 'balance-negative';
+
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <p><strong>Name:</strong> ${customer.name}</p>
+                    ${customer.phone ? `<p><strong>Phone:</strong> ${customer.phone}</p>` : ''}
+                    <p style="margin-top: 15px;">
+                        <strong>Balance:</strong> 
+                        <span class="${balanceClass}" style="font-size: 1.3em;">
+                            ${balance >= 0 ? '+' : ''}${balance.toFixed(2)}
+                        </span>
+                    </p>
+                </div>
+
+                <div class="action-buttons" style="margin-bottom: 20px;">
+                    <button class="whatsapp-btn" onclick="shareToWhatsApp('${customerId}')">📱 Share on WhatsApp</button>
+                </div>
+
+                <h3 style="margin-bottom: 10px;">Transactions (${customerTransactions.length})</h3>
+            `;
+
+            if (customerTransactions.length === 0) {
+                html += '<p style="color: #999;">No transactions for this customer.</p>';
+            } else {
+                html += '<div style="max-height: 300px; overflow-y: auto;">';
+                html += customerTransactions.map(trans => {
+                    const date = new Date(trans.date).toLocaleDateString();
+                    const amountClass = trans.type === 'credit' ? 'balance-positive' : 'balance-negative';
+                    const sign = trans.type === 'credit' ? '+' : '-';
+                    return `
+                        <div style="background: #f9f9f9; padding: 10px; margin-bottom: 8px; border-radius: 6px; display: flex; justify-content: space-between;">
+                            <div>
+                                <div><strong>${trans.type.toUpperCase()}</strong></div>
+                                <div style="color: #999; font-size: 0.9em;">${date}</div>
+                                ${trans.description ? `<div style="color: #999; font-size: 0.85em;">${trans.description}</div>` : ''}
+                            </div>
+                            <div class="${amountClass}" style="font-weight: bold;">
+                                ${sign}${trans.amount.toFixed(2)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                html += '</div>';
+            }
+
+            document.getElementById('modalCustomerName').textContent = customer.name;
+            document.getElementById('modalCustomerDetails').innerHTML = html;
+            document.getElementById('customerModal').classList.add('active');
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customerModal').classList.remove('active');
+        }
+
+        function shareToWhatsApp(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+
+            const balance = getCustomerBalance(customerId);
+            const customerTransactions = transactions
+                .filter(t => t.customerId === customerId)
+                .sort((a, b) => b.date - a.date)
+                .slice(0, 5);
+
+            let message = `*${customer.name}* - Ledger Summary\n\n`;
+            message += `Current Balance: *${balance >= 0 ? '+' : ''}${balance.toFixed(2)}*\n`;
+
+            if (customerTransactions.length > 0) {
+                message += `\nRecent Transactions:\n`;
+                customerTransactions.forEach(t => {
+                    const date = new Date(t.date).toLocaleDateString();
+                    const type = t.type === 'credit' ? 'Credit' : 'Debit';
+                    message += `• ${date}: ${type} ${t.amount.toFixed(2)}`;
+                    if (t.description) message += ` (${t.description})`;
+                    message += `\n`;
+                });
+            }
+
+            message += `\nGenerated from Customer Ledger App`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function exportToCSV() {
+            let csv = 'Customer Name,Phone,Balance,Total Transactions\n';
+
+            customers.forEach(customer => {
+                const balance = getCustomerBalance(customer.id);
+                const transCount = transactions.filter(t => t.customerId === customer.id).length;
+                csv += `"${customer.name}","${customer.phone || ''}",${balance},${transCount}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `customer-ledger-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.trim().split('\n');
+                    
+                    if (lines.length < 2) {
+                        showAlert('CSV file is empty or invalid', 'error');
+                        return;
+                    }
+
+                    const header = lines[0].toLowerCase();
+                    const isValidFormat = header.includes('customer name') || header.includes('name');
+
+                    if (!isValidFormat) {
+                        showAlert('Invalid CSV format. Expected columns: Customer Name, Phone', 'error');
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    const duplicates = [];
+
+                    // Skip header and process data rows
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+
+                        // Parse CSV line (handle quoted fields)
+                        const fields = parseCSVLine(line);
+                        const name = fields[0]?.trim();
+                        const phone = fields[1]?.trim() || '';
+
+                        if (!name) continue;
+
+                        // Check for duplicates
+                        const exists = customers.some(c => c.name.toLowerCase() === name.toLowerCase());
+                        if (exists) {
+                            duplicates.push(name);
+                            continue;
+                        }
+
+                        // Add customer
+                        const customer = {
+                            id: Date.now().toString() + Math.random(),
+                            name,
+                            phone,
+                            createdAt: new Date().toISOString()
+                        };
+
+                        customers.push(customer);
+                        importedCount++;
+                    }
+
+                    saveData();
+                    updateUI();
+
+                    let message = `Successfully imported ${importedCount} customer(s)`;
+                    if (duplicates.length > 0) {
+                        message += `. Skipped ${duplicates.length} duplicate(s): ${duplicates.join(', ')}`;
+                    }
+                    showAlert(message);
+                } catch (error) {
+                    console.error('Import error:', error);
+                    showAlert('Error importing CSV file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset file input
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let insideQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+
+                if (char === '"') {
+                    if (insideQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        insideQuotes = !insideQuotes;
+                    }
+                } else if (char === ',' && !insideQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+
+            result.push(current);
+            return result;
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('customerModal').addEventListener('click', (e) => {
+            if (e.target.id === 'customerModal') {
+                closeCustomerModal();
+            }
+        });
+    </script>
+</body>
+</html>
